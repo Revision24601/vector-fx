@@ -1,0 +1,15 @@
+# dependencies
+node_modules/
+
+# build output
+.next/
+*.tsbuildinfo
+
+# secrets
+.env*
+
+# hosting
+.vercel/
+
+# macOS
+.DS_Store
