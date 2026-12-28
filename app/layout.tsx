@@ -1,33 +1,33 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Inter, JetBrains_Mono } from "next/font/google";
+import AppShell from "@/components/shell/AppShell";
 import "./globals.css";
 
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
+
+const title = "Vector FX: pay abroad without losing money on conversion";
+const description =
+  "Should you pay in euros or in dollars? Card, ATM or cash? Get a straight answer at the till.";
+
+/** Vercel sets this to the production address, so previews get absolute links. */
+const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
 export const metadata: Metadata = {
-  title: "Vector FX — Institutional-Grade FX Intelligence",
-  description:
-    "Real-time foreign exchange exposure analytics, hedging strategy, and payments routing for finance operators and CFOs.",
+  metadataBase: new URL(host ? `https://${host}` : "http://localhost:3000"),
+  title: { default: title, template: "%s | Vector FX" },
+  description,
+  openGraph: { title, description, siteName: "Vector FX", type: "website", locale: "en_CA" },
+  twitter: { card: "summary_large_image", title, description },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = { themeColor: "#0A0E17", viewportFit: "cover" };
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="dark">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="en" className={`${inter.variable} ${jetbrains.variable}`}>
       <body className="min-h-screen bg-bg-primary text-text-primary antialiased">
-        {children}
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );
