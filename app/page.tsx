@@ -1,16 +1,22 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import CardFan from "@/components/home/CardFan";
 import { tools } from "@/lib/tools";
 
 export default function HomePage() {
   return (
     <>
-      <h1 className="max-w-xl text-3xl font-light leading-tight tracking-tight text-text-primary sm:text-4xl">
-        Pay abroad without losing money on conversion
-      </h1>
-      <p className="mt-3 max-w-xl text-base leading-relaxed text-text-secondary">
-        A terminal offers to charge you in your own currency. Check here before you tap.
-      </p>
+      <div className="items-center gap-8 md:flex">
+        <div className="flex-1">
+          <h1 className="max-w-xl text-3xl font-light leading-tight tracking-tight text-text-primary sm:text-4xl">
+            Pay abroad without losing money on conversion
+          </h1>
+          <p className="mt-3 max-w-xl text-base leading-relaxed text-text-secondary">
+            A terminal offers to charge you in your own currency. Check here before you tap.
+          </p>
+        </div>
+        <CardFan />
+      </div>
       <ul className="mt-6 grid gap-3 sm:grid-cols-2">
         {tools.map(({ href, name, question, icon: Icon }) => (
           <li key={href}>
