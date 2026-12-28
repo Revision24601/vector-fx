@@ -1,32 +1,32 @@
 "use client";
 
 import { useState } from "react";
+import CardGrid from "@/components/cards/CardGrid";
 import CountryPicker from "@/components/ui/CountryPicker";
-import Disclosure from "@/components/ui/Disclosure";
 import PageHeader from "@/components/ui/PageHeader";
 import Panel from "@/components/ui/Panel";
-import { FactLine, SourceLink } from "@/components/ui/SourceLink";
-import type { Country } from "@/lib/countries";
+import { FactLine } from "@/components/ui/SourceLink";
+import { getBanks } from "@/lib/bank-cards";
+import { countries, type Country } from "@/lib/countries";
 import { getCountryFacts } from "@/lib/country-facts";
-import {
-  getCountryPayments,
-  groupByAcceptance,
-  type LocalPaymentMethod,
-  type PaymentNetwork,
-} from "@/lib/payment-methods";
-import PaymentCard from "./PaymentCard";
+import { getCountryPayments, groupByAcceptance } from "@/lib/payment-methods";
+import BankShelf from "./BankShelf";
+import { localMethodView, networkView } from "./card-views";
+
+/** Canada first: it's the only country with bank cards so far. */
+const START = countries.find((c) => c.code === "CA")!;
 
 export default function PaymentsTool() {
-  const [country, setCountry] = useState<Country | null>(null);
+  const [country, setCountry] = useState<Country>(START);
 
   return (
     <>
       <PageHeader title="Payments by Country">
-        Which cards and local methods work where you&apos;re going.
+        The cards and ways to pay in each country. Tap one for details.
       </PageHeader>
-      <div className="space-y-4">
+      <div className="space-y-6">
         <CountryPicker selected={country} onSelect={setCountry} />
-        {country && <CountryPayments key={country.code} country={country} />}
+        <CountryPayments key={country.code} country={country} />
       </div>
     </>
   );
@@ -38,10 +38,7 @@ function CountryPayments({ country }: { country: Country }) {
     networks: [],
     localMethods: [],
   };
-  const checkedNetworks = networks.filter((n) => n.source);
-  const checkedMethods = localMethods.filter((m) => m.source);
-  const olderNetworks = networks.filter((n) => !n.source);
-  const olderMethods = localMethods.filter((m) => !m.source);
+  const banks = getBanks(country.code);
 
   return (
     <>
@@ -51,68 +48,35 @@ function CountryPayments({ country }: { country: Country }) {
         {facts.rateNote && <FactLine label="Exchange rate" fact={facts.rateNote} />}
       </Panel>
 
-      <Panel className="space-y-5">
-        <h2 className="text-sm font-medium text-text-primary">Card networks</h2>
-        {checkedNetworks.length > 0 ? (
-          <>
-            <Networks networks={checkedNetworks} />
-            <SourceLink source={checkedNetworks[0].source!} />
-          </>
-        ) : (
+      <section aria-labelledby="ways" className="space-y-4">
+        <h2 id="ways" className="text-lg font-light tracking-tight text-text-primary">
+          Ways to pay
+        </h2>
+        {networks.length === 0 && localMethods.length === 0 && (
           <p className="text-sm text-text-secondary">Not verified yet for {country.name}</p>
         )}
-        <h2 className="text-sm font-medium text-text-primary">Local ways to pay</h2>
-        {checkedMethods.length > 0 ? (
-          <Methods methods={checkedMethods} />
-        ) : (
-          <p className="text-sm text-text-secondary">Not verified yet for {country.name}</p>
+        {groupByAcceptance(networks).map((group) => (
+          <Shelf key={group.label} title={group.label}>
+            <CardGrid cards={group.networks.map((n) => networkView(n, country.name))} />
+          </Shelf>
+        ))}
+        {localMethods.length > 0 && (
+          <Shelf title="Local ways to pay">
+            <CardGrid cards={localMethods.map((m) => localMethodView(m, country.name))} />
+          </Shelf>
         )}
-      </Panel>
+      </section>
 
-      {(olderNetworks.length > 0 || olderMethods.length > 0) && (
-        <Disclosure title="Older notes, not verified">
-          <div className="space-y-5">
-            <p className="text-sm leading-relaxed text-text-secondary">
-              Written in March 2026 without a source. Treat these as a starting point and check
-              before you rely on them.
-            </p>
-            <Networks networks={olderNetworks} />
-            {olderMethods.length > 0 && (
-              <>
-                <h3 className="text-sm font-medium text-text-primary">Local ways to pay</h3>
-                <Methods methods={olderMethods} />
-              </>
-            )}
-          </div>
-        </Disclosure>
-      )}
+      {banks.length > 0 && <BankShelf country={country.name} banks={banks} />}
     </>
   );
 }
 
-function Networks({ networks }: { networks: PaymentNetwork[] }) {
-  return groupByAcceptance(networks).map((group) => (
-    <div key={group.label}>
-      <h3 className="mb-2 text-xs font-medium text-text-secondary">{group.label}</h3>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {group.networks.map((network) => (
-          <PaymentCard key={network.id} networkId={network.id} note={network.note} />
-        ))}
-      </div>
-    </div>
-  ));
-}
-
-function Methods({ methods }: { methods: LocalPaymentMethod[] }) {
+function Shelf({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
-      {methods.map((method) => (
-        <li key={method.name} className="rounded-md bg-bg-primary p-3">
-          <p className="text-sm font-medium text-text-primary">{method.name}</p>
-          <p className="mt-1 text-xs leading-relaxed text-text-secondary">{method.description}</p>
-          {method.source && <SourceLink source={method.source} />}
-        </li>
-      ))}
-    </ul>
+    <div>
+      <h3 className="mb-2 text-sm font-medium text-text-secondary">{title}</h3>
+      {children}
+    </div>
   );
 }

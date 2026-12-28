@@ -110,6 +110,9 @@ function Footer() {
       <p className="mt-1">
         Your settings stay on this device. General information, not financial advice.
       </p>
+      <p className="mt-1">
+        Not connected to any bank or card network shown. The card designs are our own.
+      </p>
     </footer>
   );
 }

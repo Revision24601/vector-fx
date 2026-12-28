@@ -3,7 +3,8 @@ import PaymentsTool from "@/components/payments/PaymentsTool";
 
 export const metadata: Metadata = {
   title: "Payments by Country",
-  description: "Which cards and local payment methods work where you're going.",
+  description:
+    "The cards and ways to pay in each country, and what each Canadian bank card charges abroad.",
 };
 
 export default function Page() {

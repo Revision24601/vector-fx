@@ -57,6 +57,18 @@ body {
   outline-offset: 2px;
 }
 
+/* The card panel. The page behind it stays put while it's open. */
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

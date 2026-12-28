@@ -7,7 +7,23 @@
  */
 import type { Source } from "./country-facts";
 
-export type Acceptance = "widespread" | "common" | "limited" | "rare" | "unavailable";
+/** "available" means it works there, but the source doesn't say how widely. */
+export type Acceptance =
+  | "widespread"
+  | "common"
+  | "available"
+  | "limited"
+  | "rare"
+  | "unavailable";
+
+export const acceptanceLabels: Record<Acceptance, string> = {
+  widespread: "Widely accepted",
+  common: "Common",
+  available: "Available",
+  limited: "Limited",
+  rare: "Rare",
+  unavailable: "Not accepted",
+};
 
 export interface PaymentNetwork {
   id: string;
@@ -30,112 +46,6 @@ export interface CountryPayments {
 }
 
 type UncheckedPayments = CountryPayments;
-
-// Network display info (branding)
-export interface NetworkBrand {
-  id: string;
-  name: string;
-  // Gradient stops for card background
-  gradientFrom: string;
-  gradientTo: string;
-  // Text/logo styling
-  textColor: string;
-  logoText: string; // Stylized logo text
-  logoStyle: "uppercase" | "italic" | "normal";
-}
-
-export const networkBrands: Record<string, NetworkBrand> = {
-  visa: {
-    id: "visa",
-    name: "Visa",
-    gradientFrom: "#1a1f71",
-    gradientTo: "#0d1352",
-    textColor: "#ffffff",
-    logoText: "VISA",
-    logoStyle: "uppercase",
-  },
-  mastercard: {
-    id: "mastercard",
-    name: "Mastercard",
-    gradientFrom: "#2b2b2b",
-    gradientTo: "#1a1a1a",
-    textColor: "#f79e1b",
-    logoText: "mastercard",
-    logoStyle: "normal",
-  },
-  amex: {
-    id: "amex",
-    name: "American Express",
-    gradientFrom: "#2e77bb",
-    gradientTo: "#1b4f7a",
-    textColor: "#ffffff",
-    logoText: "AMEX",
-    logoStyle: "uppercase",
-  },
-  discover: {
-    id: "discover",
-    name: "Discover",
-    gradientFrom: "#4a3728",
-    gradientTo: "#2d2118",
-    textColor: "#ff6b00",
-    logoText: "DISCOVER",
-    logoStyle: "uppercase",
-  },
-  jcb: {
-    id: "jcb",
-    name: "JCB",
-    gradientFrom: "#0e4c92",
-    gradientTo: "#003366",
-    textColor: "#ffffff",
-    logoText: "JCB",
-    logoStyle: "uppercase",
-  },
-  unionpay: {
-    id: "unionpay",
-    name: "UnionPay",
-    gradientFrom: "#1e3a5f",
-    gradientTo: "#0f1f33",
-    textColor: "#e21836",
-    logoText: "UnionPay",
-    logoStyle: "normal",
-  },
-  interac: {
-    id: "interac",
-    name: "Interac",
-    gradientFrom: "#f5a623",
-    gradientTo: "#c47f0a",
-    textColor: "#1a1a1a",
-    logoText: "INTERAC",
-    logoStyle: "uppercase",
-  },
-  maestro: {
-    id: "maestro",
-    name: "Maestro",
-    gradientFrom: "#2b2b2b",
-    gradientTo: "#171717",
-    textColor: "#cc0000",
-    logoText: "maestro",
-    logoStyle: "italic",
-  },
-  diners: {
-    id: "diners",
-    name: "Diners Club",
-    gradientFrom: "#003d73",
-    gradientTo: "#002244",
-    textColor: "#ffffff",
-    logoText: "Diners Club",
-    logoStyle: "normal",
-  },
-  applepay: {
-    id: "applepay",
-    name: "Apple Pay",
-    gradientFrom: "#1a1a1a",
-    gradientTo: "#0a0a0a",
-    textColor: "#ffffff",
-    logoText: "Apple Pay",
-    logoStyle: "normal",
-  },
-};
 
 /**
  * NOT VERIFIED. Written from memory in March 2026 and shown with that label.
@@ -363,8 +273,25 @@ const uncheckedPayments: Record<string, UncheckedPayments> = {
       { id: "diners", acceptance: "rare", note: "Rare" },
     ],
     localMethods: [
-      { name: "Interac e-Transfer", description: "Canada's P2P transfer system — used for everything" },
-      { name: "Interac Flash", description: "Contactless debit, works on every terminal" },
+      {
+        name: "Interac e-Transfer",
+        description:
+          "Bank transfer by email or phone number. 63% of small and medium-sized businesses took it in 2023.",
+        source: {
+          name: "Bank of Canada merchant survey",
+          url: "https://www.bankofcanada.ca/banknotes/bank-notes-research-reports/merchant-acceptance-survey/",
+          checked: "2026-12-28",
+        },
+      },
+      {
+        name: "Interac Flash",
+        description: "Tap to pay with a Canadian debit card. Over 240,000 merchants take it.",
+        source: {
+          name: "Interac",
+          url: "https://www.interac.ca/en/content/business/five-things-you-need-to-know-about-debit/",
+          checked: "2026-12-28",
+        },
+      },
     ],
   },
 
@@ -941,7 +868,27 @@ type Row = [id: string, acceptance: Acceptance, note: string];
 const checked = (source: Source, ...rows: Row[]): PaymentNetwork[] =>
   rows.map(([id, acceptance, note]) => ({ id, acceptance, note, source }));
 
+const wiseCanada: Source = {
+  name: "Wise guide to money in Canada",
+  url: "https://wise.com/us/blog/money-and-banks-in-canada",
+  checked: "2026-12-28",
+};
+const interac: Source = {
+  name: "Interac",
+  url: "https://www.interac.ca/en/content/business/who-are-we-learn-how-interac-powers-daily-transactions-for-canadians/",
+  checked: "2026-12-28",
+};
+
 const checkedNetworks: Record<string, PaymentNetwork[]> = {
+  CA: [
+    ...checked(
+      wiseCanada,
+      ["visa", "widespread", "One of the two most popular networks"],
+      ["mastercard", "widespread", "One of the two most popular networks"],
+      ["amex", "common", "Used slightly less than Visa and Mastercard"]
+    ),
+    ...checked(interac, ["interac", "widespread", "Nearly half a million merchants take it"]),
+  ],
   US: checked(
     {
       name: "Interac",
@@ -1051,9 +998,31 @@ const checkedNetworks: Record<string, PaymentNetwork[]> = {
   ),
 };
 
+/**
+ * Countries on Apple's own list, published on 8 December 2026. It says where
+ * banks support Apple Pay, not how many shops take it.
+ */
+const applePayCountries = new Set(
+  (
+    "EG MA ZA AU CN HK JP KR MY NZ PH SG TW VN AT BE BG CH CY CZ DE DK EE ES FI FR GB GR HR HU " +
+    "IE IS IT LT LV MT NL NO PL PT RO SE SI SK AR BR CL CO MX PE AE IL IN JO KW PK QA SA CA US"
+  ).split(" ")
+);
+const applePay = checked(
+  {
+    name: "Apple Support",
+    url: "https://support.apple.com/en-ca/102775",
+    checked: "2026-12-28",
+  },
+  ["applepay", "available", "Supported here. Look for the tap symbol."]
+);
+
 /** Null when nothing is known about the country, checked or not. */
 export function getCountryPayments(code: string): CountryPayments | null {
-  const known = checkedNetworks[code] ?? [];
+  const known = [
+    ...(checkedNetworks[code] ?? []),
+    ...(applePayCountries.has(code) ? applePay : []),
+  ];
   const older = uncheckedPayments[code];
   if (known.length === 0 && !older) return null;
   const ids = new Set(known.map((n) => n.id));
@@ -1066,6 +1035,7 @@ export function getCountryPayments(code: string): CountryPayments | null {
 const groupLabels: [string, Acceptance[]][] = [
   ["Widely accepted", ["widespread"]],
   ["Common", ["common"]],
+  ["Available", ["available"]],
   ["Limited", ["limited"]],
   ["Rare or not accepted", ["rare", "unavailable"]],
 ];
