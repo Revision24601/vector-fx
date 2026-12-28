@@ -639,6 +639,104 @@ const facts: Record<string, Entry> = {
     ],
     atm: [60, "Most bank machines charge 50 to 75 ZAR.", atmPage("cash-atms-in-south-africa")],
   },
+  RO: {
+    cards: [
+      "Cards are widely accepted in major cities. Elsewhere, Romania runs mostly on cash.",
+      canada("romania"),
+    ],
+    atm: [0, "Most bank machines are free for foreign cards.", atmPageX("romania")],
+  },
+  FI: {
+    cards: ["Visa, Mastercard and Amex are the most common cards.", trade("finland")],
+    atm: [
+      5,
+      "No machines are free. The two main networks charge 5 EUR, or 2 EUR plus 1% of what you withdraw.",
+      atmPage("cash-atms-in-finland"),
+    ],
+  },
+  IS: {
+    cards: [
+      "Visa and Mastercard are widely accepted. Not every shop takes Amex or Discover.",
+      trade("iceland"),
+    ],
+    atm: [
+      400,
+      "No machines are free. They charge 275 to 495 ISK, usually plus about 1% of what you withdraw.",
+      atmPageX("iceland"),
+    ],
+  },
+  BG: {
+    cards: [
+      "Bulgaria runs mostly on cash, though most businesses take major cards. It switched to the euro in January 2026, so don't accept old leva.",
+      canada("bulgaria"),
+    ],
+    atm: [
+      0,
+      "Most bank machines are free. Some charge 3 to 5 EUR.",
+      atmPage("cash-atms-in-bulgaria"),
+    ],
+  },
+  SK: {
+    cards: [
+      "You can pay with Visa, Mastercard, Cirrus and Discover cards.",
+      trade("slovakia"),
+    ],
+    atm: [
+      0,
+      "Many bank machines are free. Others charge 2.50 to 6 EUR.",
+      atmPage("cash-atms-in-slovakia"),
+    ],
+  },
+  SI: {
+    cards: [
+      "Most major cards are accepted, but carry a little cash. ATMs are rare in the mountains and small villages.",
+      src("Wise", "https://wise.com/gb/blog/money-and-banks-in-slovenia"),
+    ],
+    atm: [
+      4.5,
+      "Some banks are free. Others charge 2.50 to 6.50 EUR.",
+      atmPage("cash-atms-in-slovenia"),
+    ],
+  },
+  MT: {
+    cards: [
+      "Shops, cafés and restaurants usually take cards, but many people still pay cash. Taxis take cards only through an app.",
+      src("Wise", "https://www.wise.com/gb/blog/cash-or-card-in-malta"),
+    ],
+  },
+  CY: {
+    cards: [
+      "Visa and Mastercard are widely used in hotels, shops, restaurants and gas stations. Amex is less common.",
+      trade("cyprus"),
+    ],
+    atm: [0, "Most bank machines are free for foreign cards.", atmPage("cash-atms-in-cyprus")],
+    rateNote: [
+      "These totals are for the Republic of Cyprus, which uses the euro. The north uses the Turkish lira.",
+      canada("cyprus"),
+    ],
+  },
+  EE: {
+    cards: ["Cards, mainly Visa and Mastercard, are widely accepted.", trade("estonia")],
+    atm: [0, "Most bank machines are free for foreign cards.", atmPage("cash-atms-in-estonia")],
+  },
+  LV: {
+    cards: [
+      "Take out cash before you leave the cities. ATMs accept Visa and Mastercard.",
+      src("Latvia Travel", "https://latvia.travel/en/currency-and-prices-latvia"),
+    ],
+    atm: [0, "Bank machines are free for foreign cards.", atmPage("cash-atms-in-latvia")],
+  },
+  LT: {
+    cards: [
+      "Visa and Mastercard are more widely accepted than Amex. Shops and ATMs don't take Discover. Carry cash in rural areas.",
+      src("Wise", "https://wise.com/gb/blog/atms-in-lithuania"),
+    ],
+    atm: [
+      0,
+      "Most bank machines are free. One bank charges some cards 2 EUR.",
+      atmPage("cash-atms-in-lithuania"),
+    ],
+  },
 };
 
 export function getCountryFacts(code: string): CountryFacts {

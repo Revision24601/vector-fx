@@ -61,11 +61,11 @@ function CountryPayments({ country }: { country: Country }) {
         ) : (
           <p className="text-sm text-text-secondary">Not verified yet for {country.name}</p>
         )}
-        {checkedMethods.length > 0 && (
-          <>
-            <h2 className="text-sm font-medium text-text-primary">Local ways to pay</h2>
-            <Methods methods={checkedMethods} />
-          </>
+        <h2 className="text-sm font-medium text-text-primary">Local ways to pay</h2>
+        {checkedMethods.length > 0 ? (
+          <Methods methods={checkedMethods} />
+        ) : (
+          <p className="text-sm text-text-secondary">Not verified yet for {country.name}</p>
         )}
       </Panel>
 

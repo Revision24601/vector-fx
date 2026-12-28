@@ -1024,6 +1024,31 @@ const checkedNetworks: Record<string, PaymentNetwork[]> = {
     ["mastercard", "common", "Malls, chains, hotels and most city restaurants"],
     ["amex", "limited", "Patchy. Bring a backup card"]
   ),
+  FI: checked(
+    trade("finland-business-travel"),
+    ["visa", "common", "One of the most common cards"],
+    ["mastercard", "common", "One of the most common cards"],
+    ["amex", "common", "One of the most common cards"]
+  ),
+  IS: checked(
+    trade("iceland-business-travel"),
+    ["visa", "widespread", "Widely accepted"],
+    ["mastercard", "widespread", "Widely accepted"],
+    ["amex", "limited", "Not accepted in all stores"],
+    ["discover", "limited", "Not accepted in all stores"]
+  ),
+  CY: checked(
+    trade("cyprus-business-travel"),
+    ["visa", "widespread", "Hotels, shops, restaurants and gas stations"],
+    ["mastercard", "widespread", "Hotels, shops, restaurants and gas stations"],
+    ["amex", "limited", "Less commonly accepted"],
+    ["diners", "limited", "Less commonly accepted"]
+  ),
+  EE: checked(
+    trade("estonia-business-travel"),
+    ["visa", "widespread", "Widely accepted"],
+    ["mastercard", "widespread", "Widely accepted"]
+  ),
 };
 
 /** Null when nothing is known about the country, checked or not. */

@@ -10,6 +10,11 @@ describe("countries", () => {
     expect(codes).toContain("CU");
     expect(new Set(codes).size).toBe(codes.length);
   });
+  it("prices Romania in lei and Bulgaria in euros", () => {
+    const currencyOf = (code: string) => countries.find((c) => c.code === code)?.currency;
+    expect(currencyOf("RO")).toBe("RON");
+    expect(currencyOf("BG")).toBe("EUR");
+  });
   it("only uses currencies the rates cover", () => {
     for (const c of countries) expect(isSupportedCurrency(c.currency), c.code).toBe(true);
   });
