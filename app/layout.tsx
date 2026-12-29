@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import AppShell from "@/components/shell/AppShell";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -10,15 +11,14 @@ const title = "Vector FX: pay abroad without losing money on conversion";
 const description =
   "Should you pay in euros or in dollars? Card, ATM or cash? Get a straight answer at the till.";
 
-/** Vercel sets this to the production address, so previews get absolute links. */
-const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-
 export const metadata: Metadata = {
-  metadataBase: new URL(host ? `https://${host}` : "http://localhost:3000"),
+  metadataBase: new URL(siteUrl),
   title: { default: title, template: "%s | Vector FX" },
   description,
   openGraph: { title, description, siteName: "Vector FX", type: "website", locale: "en_CA" },
   twitter: { card: "summary_large_image", title, description },
+  // On an iPhone's Home Screen it opens like an app, under a black status bar.
+  appleWebApp: { capable: true, title: "Vector FX", statusBarStyle: "black" },
 };
 
 export const viewport: Viewport = { themeColor: "#0A0E17", viewportFit: "cover" };
