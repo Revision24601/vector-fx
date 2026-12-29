@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { atmCost, boothCost, cardCost, compareDcc, compareMethods, dccCost } from "./costs";
+import {
+  atmCost,
+  boothCost,
+  cardCost,
+  compareDcc,
+  compareMethods,
+  dccCost,
+  netRewardPct,
+} from "./costs";
 
 describe("single costs", () => {
   it("adds the card fee to a local-currency purchase", () => {
@@ -88,5 +96,13 @@ describe("compareMethods", () => {
     const r = compareMethods({ card: 100, atm: 100.4, booth: 108 });
     expect(by(r, "atm").nearBest).toBe(true);
     expect(by(r, "booth").nearBest).toBe(false);
+  });
+});
+
+describe("netRewardPct", () => {
+  it("takes the foreign fee off the reward", () => {
+    expect(netRewardPct(3, 2.5)).toBeCloseTo(0.5, 6);
+    expect(netRewardPct(1, 0)).toBe(1);
+    expect(netRewardPct(0, 2.5)).toBe(-2.5);
   });
 });

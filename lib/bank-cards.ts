@@ -451,6 +451,13 @@ export function getBanks(countryCode: string): Bank[] {
   return countryCode === "CA" ? canada : [];
 }
 
+const byId = new Map(canada.flatMap((bank) => bank.cards.map((card) => [card.id, card] as const)));
+
+/** Undefined once a card has left the list. */
+export function findBankCard(id: string): BankCard | undefined {
+  return byId.get(id);
+}
+
 /** The annual fee on a date, and any change still to come. Dates are "2027-01-12". */
 export function annualFeeOn(
   card: BankCard,

@@ -45,6 +45,11 @@ export function boothCost(cash: number, mid: number, markupPct: number): number 
   return cash * mid * pct(markupPct);
 }
 
+/** What a card really gives back on a foreign purchase: its reward less its foreign fee. */
+export function netRewardPct(rewardPct: number, foreignFeePct: number): number {
+  return rewardPct - foreignFeePct;
+}
+
 /** Gaps smaller than this share of the bill are too close to call on a daily rate. */
 export const NEAR_TIE_PCT = 0.5;
 
