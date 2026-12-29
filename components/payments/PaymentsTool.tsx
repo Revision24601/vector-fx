@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import CardGrid from "@/components/cards/CardGrid";
 import CountryPicker from "@/components/ui/CountryPicker";
 import PageHeader from "@/components/ui/PageHeader";
@@ -18,6 +18,13 @@ const START = countries.find((c) => c.code === "CA")!;
 
 export default function PaymentsTool() {
   const [country, setCountry] = useState<Country>(START);
+
+  // Alerts link here with a country, such as "?country=JP".
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get("country");
+    const asked = countries.find((c) => c.code === code);
+    if (asked) setCountry(asked);
+  }, []);
 
   return (
     <>

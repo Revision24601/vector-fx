@@ -108,10 +108,16 @@ function Footer() {
         as backup. They&apos;re daily reference rates, not live quotes.
       </p>
       <p className="mt-1">
-        Your settings stay on this device. General information, not financial advice.
+        Your calculator settings stay on this device. General information, not financial advice.
       </p>
       <p className="mt-1">
         Not connected to any bank or card network shown. The card designs are our own.
+      </p>
+      {/* Only in the app on a Home Screen, where there's no address bar to type it in. */}
+      <p className="mt-1 hidden [@media(display-mode:standalone)]:block">
+        <Link href="/alerts" className={cn(link, "inline-flex min-h-11 items-center")}>
+          Check-in alerts
+        </Link>
       </p>
     </footer>
   );
