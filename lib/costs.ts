@@ -45,6 +45,11 @@ export function boothCost(cash: number, mid: number, markupPct: number): number 
   return cash * mid * pct(markupPct);
 }
 
+/** What points give back, in percent: 5 points a dollar, worth 1 cent each, is 5%. */
+export function pointsBackPct(pointsPerDollar: number, centsEach: number): number {
+  return pointsPerDollar * centsEach;
+}
+
 /** What a card really gives back on a foreign purchase: its reward less its foreign fee. */
 export function netRewardPct(rewardPct: number, foreignFeePct: number): number {
   return rewardPct - foreignFeePct;

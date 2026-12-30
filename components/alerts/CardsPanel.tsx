@@ -6,10 +6,12 @@ import CardFace from "@/components/cards/CardFace";
 import Button from "@/components/ui/Button";
 import Disclosure from "@/components/ui/Disclosure";
 import NumberField from "@/components/ui/NumberField";
-import type { MyCard } from "@/lib/alerts/advice";
-import { kindWords, placeKinds } from "@/lib/alerts/check-in";
+import { SourceLink } from "@/components/ui/SourceLink";
+import { backLines, backOn, HOME, percent, type BackLine, type MyCard } from "@/lib/alerts/advice";
+import { kindWords, placeKinds, type PlaceKind } from "@/lib/alerts/check-in";
 import { getBanks } from "@/lib/bank-cards";
 import { cardBrand } from "@/lib/card-brands";
+import { rewardsOf } from "@/lib/card-rewards";
 import { formatPercent } from "@/lib/format";
 import { Problem, Section, Words } from "./parts";
 import { callAlerts, useAction } from "./use-alerts";
@@ -52,8 +54,8 @@ export default function CardsPanel({
   return (
     <Section title="Your cards">
       <Words>
-        The alert names the card that gives you the most back, after its foreign fee. Only the names
-        and rewards are saved, never card numbers.
+        Pick the cards you carry. The alert names the one that gives you the most back, after its
+        foreign fee. Card numbers are never asked for or saved.
       </Words>
 
       <ul className="space-y-4">
@@ -123,7 +125,7 @@ export default function CardsPanel({
 }
 
 function CardRow({
-  card: { id, earns },
+  card,
   onEarns,
   onRemove,
 }: {
@@ -131,9 +133,8 @@ function CardRow({
   onEarns: (earns: MyCard["earns"]) => void;
   onRemove: () => void;
 }) {
-  const found = find(id);
-  // Decided once, so it doesn't fold away while the first number is being typed.
-  const [startOpen] = useState(Object.keys(earns).length === 0);
+  const found = find(card.id);
+  const known = rewardsOf(card.id) !== undefined;
 
   return (
     <li className="space-y-2">
@@ -157,37 +158,132 @@ function CardRow({
         </div>
       </div>
       {found && (
-        <Disclosure title="What it gives back" defaultOpen={startOpen}>
-          <div className="space-y-2">
-            <p className="text-xs leading-relaxed text-text-secondary">
-              In percent. For points, use what they&apos;re worth to you: 5 points at 1 cent each is
-              5%. An empty box uses &ldquo;Everything else&rdquo;.{" "}
-              <a href={found.card.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
-                See its rewards
-              </a>
-            </p>
-            {placeKinds.map((kind) => (
-              <NumberField
-                key={kind}
-                label={kindWords[kind].label}
-                unit="%"
-                max={20}
-                optional
-                value={earns[kind] ?? null}
-                onChange={(value) => {
-                  const next = { ...earns };
-                  if (value === null) delete next[kind];
-                  else next[kind] = value;
-                  onEarns(next);
-                }}
-              />
-            ))}
-          </div>
-        </Disclosure>
+        <>
+          <GivesBack card={card} />
+          <Disclosure title={known ? "Change these" : "Add what it gives back"}>
+            <div className="space-y-2">
+              <p className="text-xs leading-relaxed text-text-secondary">
+                In percent, for purchases in Canada. You only need this if ours is wrong for you.
+              </p>
+              {placeKinds.map((kind) => (
+                <NumberField
+                  key={kind}
+                  label={kindWords[kind].label}
+                  unit="%"
+                  max={20}
+                  optional
+                  value={boxValue(card, kind, known)}
+                  onChange={(value) => {
+                    const next = { ...card.earns };
+                    if (value === null) delete next[kind];
+                    else next[kind] = value;
+                    onEarns(next);
+                  }}
+                />
+              ))}
+              {known && Object.keys(card.earns).length > 0 && (
+                <Button look="quiet" onClick={() => onEarns({})}>
+                  Go back to our figures
+                </Button>
+              )}
+            </div>
+          </Disclosure>
+        </>
       )}
     </li>
   );
 }
+
+/** What's in a box: their figure, or ours to two decimals. Empty when nobody knows. */
+function boxValue(card: MyCard, kind: PlaceKind, known: boolean): number | null {
+  const typed = card.earns[kind];
+  if (typed !== undefined || !known) return typed ?? null;
+  return Math.round(backOn(card, kind, HOME.currency).pct * 100) / 100;
+}
+
+/** Everything we know about a card's rewards, with where it came from. */
+function GivesBack({ card }: { card: MyCard }) {
+  const rewards = rewardsOf(card.id);
+  const home = backLines(card, HOME.currency);
+  const abroad = backLines(card, null);
+  const usd = backLines(card, "USD");
+  const earnsNothing = [...home, ...abroad, ...usd].every(({ pct }) => pct === 0);
+
+  return (
+    <div className="space-y-2">
+      {!earnsNothing && (
+        <>
+          <Lines lines={home} />
+          {!same(home, abroad) && <Lines title="Outside Canada" lines={abroad} />}
+          {!same(abroad, usd) && <Lines title="In US dollars" lines={usd} />}
+        </>
+      )}
+      {!rewards && earnsNothing && (
+        <p className="text-sm text-text-secondary">
+          We couldn&apos;t confirm what this card gives back, so alerts count it as nothing.
+        </p>
+      )}
+      {rewards && (
+        <div className="space-y-1 text-xs leading-relaxed text-text-secondary">
+          {rewards.note && <p>{rewards.note}</p>}
+          {rewards.points && (
+            <p>
+              {rewards.points.name} count as about {centsWords(rewards.points.cents)} each:{" "}
+              {rewards.points.basis}. {rewards.points.note}
+            </p>
+          )}
+          <p>
+            Rewards: <SourceLink source={rewards.source} />
+          </p>
+          {rewards.points && (
+            <p>
+              Point value: <SourceLink source={rewards.points.source} />
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Lines({ title, lines }: { title?: string; lines: BackLine[] }) {
+  return (
+    <div>
+      {title && <p className="text-xs text-text-tertiary">{title}</p>}
+      <ul className="space-y-1">
+        {lines.map(({ pct, points, kinds }) => (
+          <li key={kinds[0]} className="flex gap-2 text-sm text-text-primary">
+            <span className="w-11 shrink-0 font-mono tabular-nums">{percent(pct)}</span>
+            <span>
+              {lines.length === 1 ? "Everything" : listOf(kinds)}
+              {points ? (
+                <>
+                  {" "}
+                  <span className="whitespace-nowrap text-text-secondary">
+                    ({points === 1 ? "1 point" : `${points} points`})
+                  </span>
+                </>
+              ) : null}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+const same = (a: BackLine[], b: BackLine[]) => JSON.stringify(a) === JSON.stringify(b);
+
+/** "Groceries, gas, transit and taxis" */
+function listOf(kinds: PlaceKind[]): string {
+  const text = kinds.map((kind) => kindWords[kind].label.toLowerCase()).join(", ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+const centsWords = (cents: number) => {
+  const text = cents.toLocaleString("en-CA", { maximumFractionDigits: 2 });
+  return text === "1" ? "1 cent" : `${text} cents`;
+};
 
 const feeWords = (fee: number | null) =>
   fee === null ? "Foreign fee not checked" : fee === 0 ? "No foreign fee" : `${formatPercent(fee)} foreign fee`;

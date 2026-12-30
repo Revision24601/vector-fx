@@ -7,6 +7,7 @@ import {
   compareMethods,
   dccCost,
   netRewardPct,
+  pointsBackPct,
 } from "./costs";
 
 describe("single costs", () => {
@@ -96,6 +97,15 @@ describe("compareMethods", () => {
     const r = compareMethods({ card: 100, atm: 100.4, booth: 108 });
     expect(by(r, "atm").nearBest).toBe(true);
     expect(by(r, "booth").nearBest).toBe(false);
+  });
+});
+
+describe("pointsBackPct", () => {
+  it("multiplies the points by what each is worth", () => {
+    expect(pointsBackPct(5, 1)).toBe(5);
+    expect(pointsBackPct(6, 0.5)).toBe(3);
+    expect(pointsBackPct(1.5, 2)).toBe(3);
+    expect(pointsBackPct(0, 1)).toBe(0);
   });
 });
 

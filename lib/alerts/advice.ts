@@ -1,15 +1,15 @@
 /** Decides what a check-in alert says. No network and no storage, so it's easy to test. */
 import { findBankCard, type BankCard } from "../bank-cards";
-import { netRewardPct } from "../costs";
+import { rewardsOf } from "../card-rewards";
+import { netRewardPct, pointsBackPct } from "../costs";
 import { countries } from "../countries";
 import { getCountryFacts } from "../country-facts";
-import { formatPercent } from "../format";
 import { kindWords, placeKinds, type PlaceKind, type Where } from "./check-in";
 
 /** Where nothing needs converting. */
 export const HOME = { code: "CA", currency: "CAD" };
 
-/** A card the owner carries, and what it gives back at each kind of place, in percent. */
+/** A card the owner carries, and any of our reward figures they've changed, in percent. */
 export interface MyCard {
   id: string;
   earns: Partial<Record<PlaceKind, number>>;
@@ -52,9 +52,58 @@ export interface Visit {
   firstHere: boolean;
 }
 
+export interface Back {
+  pct: number;
+  /** Points for each dollar, which makes the percent a rough figure. Null for cash back. */
+  points: number | null;
+}
+
+/**
+ * What a card gives back on a purchase, before any foreign fee. A figure the
+ * owner typed beats ours. A null currency means one we don't cover.
+ */
+export function backOn({ id, earns: typed }: MyCard, kind: PlaceKind, currency: string | null): Back {
+  const exactly = (pct: number): Back => ({ pct, points: null });
+  const rewards = rewardsOf(id);
+  if (!rewards) return exactly(typed[kind] ?? typed.other ?? 0);
+
+  const { earns, points, canadaOnly, foreign, usd } = rewards;
+  const ours = (rate: number): Back =>
+    points ? { pct: pointsBackPct(rate, points.cents), points: rate } : exactly(rate);
+
+  const abroad = currency !== HOME.currency;
+  const flat = currency === "USD" ? (usd ?? foreign) : foreign;
+  if (abroad && flat !== undefined) return ours(flat);
+
+  const at = (k: PlaceKind): Back | null => {
+    const [mine, rate] = [typed[k], earns[k]];
+    return mine !== undefined ? exactly(mine) : rate !== undefined ? ours(rate) : null;
+  };
+  const stops = abroad && (canadaOnly === true || canadaOnly?.includes(kind));
+  return (stops ? null : at(kind)) ?? at("other") ?? ours(earns.other);
+}
+
+export interface BackLine extends Back {
+  kinds: PlaceKind[];
+}
+
+/** What a card gives back everywhere, best first, with the everyday rate last. */
+export function backLines(card: MyCard, currency: string | null): BackLine[] {
+  const everyday = backOn(card, "other", currency);
+  const lines: BackLine[] = [];
+  for (const kind of placeKinds) {
+    const back = backOn(card, kind, currency);
+    if (back.pct === everyday.pct) continue;
+    const line = lines.find((l) => l.pct === back.pct && l.points === back.points);
+    if (line) line.kinds.push(kind);
+    else lines.push({ ...back, kinds: [kind] });
+  }
+  return [...lines.sort((a, b) => b.pct - a.pct), { ...everyday, kinds: ["other"] }];
+}
+
 interface Choice {
   card: BankCard;
-  earns: number;
+  back: Back;
   /** Null when we couldn't confirm it. */
   fee: number | null;
 }
@@ -64,13 +113,13 @@ interface Choice {
  * we don't know go last. A null currency means one we don't cover.
  */
 export function rankCards(cards: MyCard[], kind: PlaceKind, currency: string | null): Choice[] {
-  const net = ({ earns, fee }: Choice) => (fee === null ? -Infinity : netRewardPct(earns, fee));
+  const net = ({ back, fee }: Choice) => (fee === null ? -Infinity : netRewardPct(back.pct, fee));
   return cards
-    .flatMap(({ id, earns }): Choice[] => {
-      const card = findBankCard(id);
+    .flatMap((mine): Choice[] => {
+      const card = findBankCard(mine.id);
       if (!card) return [];
       const fee = card.currency === currency ? 0 : card.foreignFeePct;
-      return [{ card, earns: earns[kind] ?? earns.other ?? 0, fee }];
+      return [{ card, back: backOn(mine, kind, currency), fee }];
     })
     .map((choice, order) => ({ choice, order }))
     .sort(
@@ -83,15 +132,19 @@ export function rankCards(cards: MyCard[], kind: PlaceKind, currency: string | n
     .map(({ choice }) => choice);
 }
 
-const percent = (value: number) => formatPercent(value, Number.isInteger(value) ? 0 : 1);
+/** "5%", "2.5%" or "1.25%", without needless zeros. */
+export function percent(value: number, digits = 2): string {
+  return `${value.toLocaleString("en-CA", { maximumFractionDigits: digits })}%`;
+}
 
 /** What to say about the best card, and a second one if the first might be refused. */
 function cardAdvice(cards: MyCard[], kind: PlaceKind, currency: string | null): string | null {
   const [best, ...rest] = rankCards(cards, kind, currency);
   if (!best) return null;
-  const { card, earns, fee } = best;
+  const { card, back, fee } = best;
   const home = currency === HOME.currency;
-  const reward = `earns ${percent(earns)} ${kindWords[kind].at}`;
+  const earns = back.pct;
+  const reward = `earns ${back.points ? `about ${percent(earns, 1)} in points` : percent(earns)} ${kindWords[kind].at}`;
 
   let why: string;
   if (home) {
